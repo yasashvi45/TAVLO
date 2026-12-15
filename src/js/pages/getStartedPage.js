@@ -20,7 +20,6 @@ const DEMO_ROLES = [
       'Save favorite kitchens & manage support tickets',
     ],
     ctaLabel: 'Launch Customer Demo',
-    badgeClass: 'status-tag--success',
   },
   {
     role: USER_ROLES.BUSINESS,
@@ -34,7 +33,6 @@ const DEMO_ROLES = [
       'View store analytics, branches & verification profile',
     ],
     ctaLabel: 'Launch Business Demo',
-    badgeClass: 'status-tag--warning',
   },
   {
     role: USER_ROLES.ADMIN,
@@ -48,7 +46,6 @@ const DEMO_ROLES = [
       'Configure points rules, announcements & support',
     ],
     ctaLabel: 'Launch Admin Demo',
-    badgeClass: 'status-tag--muted',
   },
 ];
 
@@ -142,9 +139,7 @@ export function renderGetStartedPage(container, {navigate} = {}) {
       </section>
 
       <div class="container">
-        <div class="get-started-divider" role="separator" aria-hidden="true">
-          <span>Or preview the live platform without registering</span>
-        </div>
+        <div class="get-started-divider" role="separator" aria-hidden="true"></div>
       </div>
 
       <section id="demo-in-action" class="get-started-demo-section">
@@ -152,10 +147,10 @@ export function renderGetStartedPage(container, {navigate} = {}) {
           <div class="get-started-demo-header" data-reveal>
             <div>
               <p class="editorial-kicker">Interactive Sandbox</p>
-              <h2 class="editorial-heading">Explore TAVLO in Action</h2>
+              <h2 class="editorial-heading">Preview the platform without registering</h2>
             </div>
             <p class="editorial-prose">
-              Step directly into a full-featured Customer, Business, or Admin workspace backed by isolated demo data. Every action works end-to-end and can be reset anytime without touching real stores or orders.
+              Step into a Customer, Business, or Admin workspace backed by isolated demo data. Every workflow runs end-to-end and resets cleanly without touching real stores, orders, or accounts.
             </p>
           </div>
 
@@ -163,20 +158,16 @@ export function renderGetStartedPage(container, {navigate} = {}) {
             ${DEMO_ROLES.map(
               (item) => `
               <article class="surface-card demo-role-card">
-                <div class="demo-role-card-top">
-                  <span class="status-tag ${item.badgeClass}">${escapeHtml(item.kicker)}</span>
-                  <span class="demo-sandbox-tag">Interactive Demo</span>
-                </div>
+                <p class="demo-role-card-kicker">${escapeHtml(item.kicker)} &middot; Interactive Demo</p>
                 <h3 class="demo-role-card-title">${escapeHtml(item.title)}</h3>
                 <p class="demo-role-card-desc">${escapeHtml(item.description)}</p>
-                <ul class="demo-role-highlights">
+                <ul class="role-highlights-list">
                   ${item.highlights.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}
                 </ul>
                 <div class="demo-role-card-footer">
                   <button
                     type="button"
-                    class="btn btn-primary btn-cta-arrow"
-                    style="width: 100%;"
+                    class="btn btn-primary btn-cta-arrow demo-role-launch-btn"
                     data-launch-demo="${escapeHtml(item.role)}"
                   >
                     <span>${escapeHtml(item.ctaLabel)}</span>

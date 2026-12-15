@@ -1,8 +1,8 @@
 import {DEFAULT_LAUNCH_CITY, USER_ROLES} from '../../../shared/constants.js';
 import {renderDatabaseNotice} from '../components/pageShell.js';
 import {showToast} from '../components/toast.js';
-import {apiGet, apiPost, exitDemoSessionApi, startDemoSessionApi} from '../services/apiClient.js';
-import {clearDemoSession, getAppState, setDemoSession, setSession} from '../services/authState.js';
+import {apiGet, apiPost, exitDemoSessionApi} from '../services/apiClient.js';
+import {clearDemoSession, getAppState, setSession} from '../services/authState.js';
 import {escapeHtml} from '../utils/dom.js';
 import {isValidEmailFormat, validateMinLength} from '../utils/validation.js';
 
@@ -158,7 +158,6 @@ export function renderSignInPage(container, {navigate, searchParams, initialRole
 
   const {demoSession} = getAppState();
   const queryRole = searchParams?.get('role')?.toUpperCase();
-  const showDemoInitially = searchParams?.get('view') === 'demo';
   let selectedRole =
     initialRole === USER_ROLES.BUSINESS || queryRole === USER_ROLES.BUSINESS
       ? USER_ROLES.BUSINESS
@@ -171,7 +170,7 @@ export function renderSignInPage(container, {navigate, searchParams, initialRole
           <p class="section-kicker">Account Access</p>
           <h1>Sign In to TAVLO</h1>
           <p class="section-subtitle">
-            Access your Customer or Business workspace, or expand View Demo to explore any role inside the live sandbox.
+            Access your Customer or Business workspace using your registered account credentials.
           </p>
         </div>
 
@@ -260,53 +259,11 @@ export function renderSignInPage(container, {navigate, searchParams, initialRole
               New to TAVLO? <a href="/register" data-link class="text-link" style="min-height: auto;">Create Account</a>
             </span>
             <div class="auth-footer-utility-links">
-              <button
-                type="button"
-                id="signin-view-demo-btn"
-                class="btn btn-secondary btn-sm"
-                aria-expanded="${showDemoInitially ? 'true' : 'false'}"
-                aria-controls="signin-view-demo-panel"
-              >
-                View Demo
-              </button>
               <a href="/get-started" data-link class="text-link" style="min-height: auto;">Get Started</a>
               <a href="/admin/login" data-link class="text-link" style="min-height: auto;">Administrator Sign In</a>
             </div>
           </div>
         </form>
-
-        <section id="signin-view-demo-panel" class="surface-card panel-pad form-stack" ${showDemoInitially ? '' : 'hidden'}>
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
-            <div>
-              <span class="demo-watermark-pill">INTERACTIVE SANDBOX</span>
-              <h2 style="margin:0.35rem 0 0; font-size:var(--text-lg);">Explore TAVLO Demo Workspaces</h2>
-            </div>
-            <a href="/get-started#demo-in-action" data-link class="text-link" style="min-height:auto; font-size:var(--text-xs);">Full Demo Overview</a>
-          </div>
-          <p class="field-hint" style="margin:0;">
-            Launch an isolated interactive demo across Customer, Business, or Admin roles. Real accounts, stores, and platform metrics remain strictly protected.
-          </p>
-
-          <div class="demo-role-tabs" role="group" aria-label="Choose a Demo Role">
-            <button type="button" class="surface-card panel-pad form-stack demo-quick-card" data-start-demo="CUSTOMER">
-              <strong style="color:var(--color-forest);">Customer Demo</strong>
-              <span class="field-hint">Browse offers, add to cart, place Pay at Pickup orders, and track points.</span>
-              <span class="text-link" style="min-height:auto; font-size:var(--text-xs);">Open Customer Dashboard &rarr;</span>
-            </button>
-            <button type="button" class="surface-card panel-pad form-stack demo-quick-card" data-start-demo="BUSINESS">
-              <strong style="color:var(--color-forest);">Business Demo</strong>
-              <span class="field-hint">Create listings, manage kitchen stock, process orders, and verify TVL codes.</span>
-              <span class="text-link" style="min-height:auto; font-size:var(--text-xs);">Open Business Dashboard &rarr;</span>
-            </button>
-            <button type="button" class="surface-card panel-pad form-stack demo-quick-card" data-start-demo="ADMIN">
-              <strong style="color:var(--color-forest);">Admin Demo</strong>
-              <span class="field-hint">Review demo businesses, moderate listings, and adjust sandbox platform rules.</span>
-              <span class="text-link" style="min-height:auto; font-size:var(--text-xs);">Open Admin Dashboard &rarr;</span>
-            </button>
-          </div>
-
-          <p id="demo-launch-feedback" class="field-error" aria-live="polite" style="margin:0;"></p>
-        </section>
       </div>
     </section>
   `;
@@ -322,10 +279,6 @@ export function renderSignInPage(container, {navigate, searchParams, initialRole
   const submitBtn = container.querySelector('#signin-submit');
   const roleHint = container.querySelector('#signin-role-hint');
   const roleButtons = container.querySelectorAll('[data-signin-role]');
-  const viewDemoBtn = container.querySelector('#signin-view-demo-btn');
-  const viewDemoPanel = container.querySelector('#signin-view-demo-panel');
-  const demoLaunchFeedback = container.querySelector('#demo-launch-feedback');
-  const startDemoBtns = container.querySelectorAll('[data-start-demo]');
 
   emailInput?.addEventListener('blur', () => {
     const val = emailInput.value.trim();
@@ -357,39 +310,6 @@ export function renderSignInPage(container, {navigate, searchParams, initialRole
     clearDemoSession();
     showToast('Exited Demo Mode.');
     renderSignInPage(container, {navigate, searchParams, initialRole});
-  });
-
-  viewDemoBtn?.addEventListener('click', () => {
-    if (!viewDemoPanel) return;
-    const nextHidden = !viewDemoPanel.hidden;
-    viewDemoPanel.hidden = nextHidden;
-    viewDemoBtn.setAttribute('aria-expanded', nextHidden ? 'false' : 'true');
-    if (!nextHidden) {
-      viewDemoPanel.scrollIntoView({behavior: 'smooth', block: 'nearest'});
-    }
-  });
-
-  startDemoBtns.forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const role = btn.getAttribute('data-start-demo');
-      if (!role) return;
-      if (demoLaunchFeedback) demoLaunchFeedback.textContent = '';
-      startDemoBtns.forEach((b) => b.setAttribute('disabled', 'true'));
-      try {
-        const res = await startDemoSessionApi(role);
-        setDemoSession({
-          demoToken: res.demoToken,
-          demoSession: res.demoSession,
-        });
-        showToast(`Entered ${role.charAt(0) + role.slice(1).toLowerCase()} Demo Mode.`);
-        navigate(getPostAuthPath(role), {replace: true});
-      } catch (err) {
-        if (demoLaunchFeedback) {
-          demoLaunchFeedback.textContent = formatAuthErrorMessage(err, 'Unable to start demo session.');
-        }
-        startDemoBtns.forEach((b) => b.removeAttribute('disabled'));
-      }
-    });
   });
 
   roleButtons.forEach((btn) => {
@@ -487,7 +407,7 @@ export function renderRegisterChoicePage(container, {navigate} = {}) {
             <p class="section-subtitle">
               Browse active surplus food parcels near you, reserve quantities before closing time, and collect with a unique TVL pickup code.
             </p>
-            <ul class="demo-role-highlights">
+            <ul class="role-highlights-list">
               <li>Quick 2-step sign up</li>
               <li>Pay directly at pickup counters</li>
               <li>Save favorite bakeries &amp; kitchens</li>
@@ -509,7 +429,7 @@ export function renderRegisterChoicePage(container, {navigate} = {}) {
             <p class="section-subtitle">
               Submit your store application for administrator verification, publish daily surplus food listings, and verify customer pickup codes.
             </p>
-            <ul class="demo-role-highlights">
+            <ul class="role-highlights-list">
               <li>Guided 3-step onboarding with GPS pin</li>
               <li>Full inventory, branch &amp; pickup controls</li>
               <li>Recover value from daily unsold batches</li>

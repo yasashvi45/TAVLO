@@ -1564,12 +1564,6 @@
   gap: var(--space-3);
 }
 
-.demo-role-tabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.5rem;
-}
-
 .countdown-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

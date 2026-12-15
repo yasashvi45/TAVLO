@@ -84,7 +84,7 @@ function getNavConfig(user, demoSession) {
         {label: 'For Businesses', path: APP_ROUTES.FOR_BUSINESSES},
         {label: 'Sign In', path: APP_ROUTES.SIGNIN},
       ],
-      cta: {type: 'link', label: 'Get Started', path: APP_ROUTES.REGISTER},
+      cta: {type: 'link', label: 'Get Started', path: APP_ROUTES.GET_STARTED},
     };
   }
 
