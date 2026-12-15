@@ -1,0 +1,1083 @@
+# TAVLO — FINAL PRODUCT EXPERIENCE, FULL-SCREEN DASHBOARDS, GEOLOCATION & BUSINESS OPERATIONS UPGRADE
+
+You are continuing development of the existing TAVLO full-stack surplus-food marketplace.
+
+Your task is to transform the current application into a complete, polished, location-aware, multi-region marketplace with three genuinely useful and independently designed workspaces:
+
+1. CUSTOMER
+2. BUSINESS
+3. ADMIN
+
+This is a substantial product development phase.
+
+Do not merely redesign the current screenshot. Inspect the complete project and implement the actual features, backend integration, database operations, user experience and workflows.
+
+The application already has:
+- Express and TypeScript backend.
+- Existing frontend and routing.
+- Neon PostgreSQL database.
+- Eight initialized database tables.
+- Customer, business and admin authentication.
+- Role-based authorization.
+- Business approval.
+- Food listing management.
+- Reservations and cancellation.
+- Inventory management.
+- Secure pickup verification.
+- Admin management APIs.
+- Existing image upload functionality.
+
+Preserve all working functionality.
+
+Do not recreate these systems unnecessarily.
+
+# PART 1 — FIX THE DASHBOARD LAYOUT FIRST
+
+The current screenshot shows a constrained dashboard with redundant navigation.
+
+Correct this throughout all three workspaces.
+
+## 1.1 Full-screen application layout
+
+The authenticated dashboard must occupy the entire available browser viewport.
+
+Implement:
+
+- Full-width dashboard layout.
+- Full-height sidebar.
+- Main content area using all remaining width.
+- No unnecessary centered maximum-width container.
+- No excessive outer margins.
+- No redundant header navigation.
+- No duplicated overview, approvals or dashboard navigation.
+- No horizontal page overflow.
+
+Use an application shell similar to:
+
+SIDEBAR | MAIN WORKSPACE
+
+The sidebar should remain consistent throughout the authenticated workspace.
+
+The main workspace should contain one compact utility header and the current page content.
+
+## 1.2 Sidebar
+
+The sidebar should contain:
+
+- TAVLO branding.
+- Workspace identification.
+- Role-specific navigation.
+- Collapsible navigation.
+- Active page indication.
+- Relevant section icons.
+- Optional workspace shortcuts.
+
+The sidebar should be collapsible on desktop and become a navigation drawer on mobile.
+
+Do not put the entire navigation menu in both the sidebar and the top header.
+
+## 1.3 Compact utility header
+
+Keep only useful controls:
+
+- Current page title or breadcrumbs.
+- Global search when relevant.
+- Notifications.
+- User profile menu.
+- Sign Out.
+
+The Sign Out action must always be accessible.
+
+Remove the existing duplicate top navigation links such as Overview, Approvals and Moderation when the same pages are already present in the sidebar.
+
+## 1.4 Main content
+
+Use the available viewport effectively.
+
+Include:
+
+- Clear page headings.
+- Contextual action buttons.
+- Responsive statistics cards.
+- Well-structured content sections.
+- Useful tables.
+- Charts where they add value.
+- Appropriate empty states.
+
+Avoid oversized whitespace and unnecessarily narrow content.
+
+## 1.5 Visual design
+
+Preserve the TAVLO identity.
+
+Use:
+
+- Forest green: #173F35
+- Deep green: #12352D
+- Cream background: #F7F3E9
+- White surfaces: #FFFFFF
+- Soft sage: #E8EEE8
+- Primary text: #263A32
+- Secondary text: #65736C
+
+The design should feel premium, calm, trustworthy and professional.
+
+Use subtle animations for:
+
+- Sidebar transitions.
+- Page transitions.
+- Dropdowns.
+- Dialogs.
+- Card hover.
+- Loading skeletons.
+- Notifications.
+- Charts.
+
+Avoid excessive animation.
+
+Respect reduced-motion preferences.
+
+# PART 2 — CUSTOMER WORKSPACE
+
+The customer dashboard must prioritize finding affordable surplus food nearby and completing reservations conveniently.
+
+Suggested navigation:
+
+1. Home
+2. Discover Food
+3. Nearby Map
+4. My Reservations
+5. Saved Food
+6. My Activity
+7. Profile & Settings
+
+Use existing routing conventions where possible.
+
+## 2.1 Customer Home
+
+Display:
+
+- Personalized greeting.
+- Customer location.
+- Nearby available food.
+- Featured food deals.
+- Upcoming pickup.
+- Active reservations.
+- Recent activity.
+- Total completed pickups.
+- Savings generated from actual completed reservations.
+- Quick actions.
+
+Do not display invented savings or statistics.
+
+## 2.2 Discover Food
+
+Create a complete food discovery experience.
+
+Each listing should display:
+
+- Food image.
+- Food name.
+- Business name.
+- Original price.
+- Discounted price.
+- Discount percentage.
+- Remaining quantity.
+- Pickup time.
+- Distance when reliable location data exists.
+- Category.
+- Dietary information.
+- Allergen information.
+
+Filters:
+
+- Category.
+- Price.
+- Distance.
+- Pickup availability.
+- Discount.
+- Dietary preferences.
+- Business type.
+
+Sorting:
+
+- Nearest.
+- Lowest price.
+- Highest discount.
+- Recently added.
+- Pickup ending soon.
+
+Search by listing and business name.
+
+## 2.3 Nearby Map
+
+Implement a genuine map-based food discovery experience.
+
+Features:
+
+- Customer's current location with explicit permission.
+- Nearby approved businesses.
+- Available food listings.
+- Map markers.
+- Listing preview cards.
+- Distance from the customer.
+- Search by area or locality.
+- Map/list view switching.
+- Location-based filters.
+
+When location permission is denied, allow manual area or address selection.
+
+Important:
+- Use an actual supported mapping provider.
+- Inspect existing dependencies and integrations first.
+- If no map provider exists, implement a clean map integration layer and identify the required API key.
+- Do not display a fake interactive map.
+- Do not fabricate distances or coordinates.
+
+## 2.4 Reservations
+
+Implement:
+
+- Upcoming reservations.
+- Ready for pickup.
+- Completed reservations.
+- Cancelled reservations.
+- Reservation details.
+- Pickup instructions.
+- Authorized pickup code display.
+- Cancellation where permitted.
+- Reservation status updates.
+
+All information must come from the real backend.
+
+## 2.5 Saved Food
+
+Implement persistent saved listings if supported by the current architecture.
+
+If persistence requires a new table, introduce it only after assessing the need and providing a safe migration.
+
+## 2.6 Customer Profile
+
+Allow:
+
+- Name updates.
+- Phone number updates.
+- Profile information.
+- Account information.
+- Password management through secure backend functionality.
+- Notification preferences where supported.
+
+## 2.7 Customer convenience
+
+Consider useful practical features:
+
+- Remember last selected delivery-free pickup area.
+- Show pickup countdown when appropriate.
+- Clearly display pickup instructions.
+- Alert users when reservations are cancelled or changed.
+- Provide clear allergen warnings.
+- Make contact and navigation details easy to access.
+
+Do not promise delivery unless the platform actually supports it. TAVLO is primarily a pickup marketplace.
+
+# PART 3 — BUSINESS WORKSPACE
+
+The business dashboard must function as a practical daily operating system for surplus-food businesses.
+
+Suggested navigation:
+
+1. Overview
+2. My Business
+3. Business Verification
+4. Location & Branches
+5. Food Listings
+6. Inventory
+7. Reservations
+8. Pickup Management
+9. Analytics
+10. Settings
+
+## 3.1 Business Overview
+
+Display:
+
+- Business approval status.
+- Business name.
+- Total active listings.
+- Remaining inventory.
+- Incoming reservations.
+- Ready-for-pickup reservations.
+- Completed pickups.
+- Cancelled reservations.
+- Sales or revenue metrics only where actual transaction data supports them.
+- Recent business activity.
+- Upcoming pickup schedule.
+
+For pending businesses, clearly explain the approval status and remaining requirements.
+
+## 3.2 Business Registration and Verification
+
+Improve business onboarding.
+
+Collect the necessary information without making registration unnecessarily complicated.
+
+Business details:
+
+- Registered business name.
+- Display name.
+- Business category.
+- Owner or authorized representative name.
+- Contact email.
+- Phone number.
+- Business description.
+- Business address.
+- Operating status.
+
+Verification information, where applicable:
+
+- FSSAI registration/license number for applicable food businesses.
+- FSSAI certificate/document upload.
+- GSTIN where applicable.
+- Business PAN or other permitted business identity information.
+- Shop and establishment license where applicable.
+- Supporting proof of business address.
+- Authorized representative information.
+
+Important:
+- Do not make every document mandatory for every business category.
+- Apply relevant Indian business requirements according to the type of business.
+- Do not claim that uploading a document proves its authenticity.
+- Admin must review and approve submitted documents.
+- Display verification status clearly.
+- Support document replacement and resubmission when permitted.
+
+Verification statuses:
+
+- NOT_SUBMITTED
+- SUBMITTED
+- UNDER_REVIEW
+- VERIFIED
+- REJECTED
+- RESUBMISSION_REQUIRED
+
+Do not automatically mark businesses verified after registration.
+
+## 3.3 Secure Document Management
+
+Implement:
+
+- Multiple document uploads where required.
+- Allowed document formats.
+- File-size validation.
+- Private storage.
+- Secure access control.
+- Document review by authorized administrators.
+- Verification notes.
+- Expiry dates when applicable.
+- Resubmission workflow.
+
+Never store private verification documents in a publicly accessible folder.
+
+Never expose private document URLs to other businesses or customers.
+
+Use secure private storage compatible with the current architecture. If existing local storage cannot safely support private documents or production deployment, explain the limitation and implement an appropriate private-storage adapter.
+
+Do not introduce Supabase merely because it is convenient if another secure solution already exists.
+
+## 3.4 Location and Address Management
+
+This is a critical TAVLO feature.
+
+Implement a real business location selector.
+
+The business owner should be able to:
+
+1. Enter a business address.
+2. Search for the address using map autocomplete.
+3. Select the correct location.
+4. View it on an interactive map.
+5. Move a map pin to the exact business entrance or pickup location.
+6. Confirm latitude and longitude.
+7. Save the location.
+8. Edit the location later with appropriate verification controls.
+
+Collect structured address information:
+
+- Country.
+- State.
+- District.
+- City or town.
+- Area or locality.
+- Street address.
+- Building or shop number.
+- Landmark.
+- Postal code.
+- Latitude.
+- Longitude.
+
+Allow manual entry when map search is unavailable.
+
+Never silently substitute a guessed location.
+
+Support a separate pickup location when the pickup point differs from the registered business address.
+
+## 3.5 Multiple Branches
+
+Design the system so that businesses with multiple outlets can eventually manage multiple branches.
+
+Each branch should have:
+
+- Branch name.
+- Branch address.
+- Map coordinates.
+- Contact number.
+- Operating hours.
+- Pickup instructions.
+- Branch status.
+
+Do not force every business to have multiple branches.
+
+A single-location business should have a simple experience.
+
+Implement multi-branch persistence only after checking whether the current database supports it. If a schema extension is required, provide a safe migration.
+
+## 3.6 Food Listing Management
+
+Provide:
+
+- Create food listing.
+- Edit listing.
+- Publish listing.
+- Archive listing.
+- Update inventory.
+- View remaining stock.
+- View reservation activity.
+- Manage food images.
+
+Food fields:
+
+- Food name.
+- Description.
+- Category.
+- Images.
+- Original price.
+- Discounted price.
+- Available quantity.
+- Preparation date/time.
+- Use-by date/time.
+- Pickup start.
+- Pickup end.
+- Dietary information.
+- Allergen information.
+- Storage instructions.
+- Food safety details.
+
+Validate all fields on the backend.
+
+Use the existing image-upload system and secure validation.
+
+## 3.7 Inventory Management
+
+Show:
+
+- Available inventory.
+- Reserved quantity.
+- Remaining quantity.
+- Sold-out listings.
+- Archived listings.
+- Listing expiry.
+
+Inventory must remain consistent with reservations and cancellations.
+
+Prevent overselling through transactional database operations.
+
+## 3.8 Reservation Operations
+
+Provide:
+
+- Incoming reservations.
+- Reservation details.
+- Pickup schedules.
+- Reservation status.
+- Customer information permitted by the privacy model.
+- Reservation search and filters.
+
+Do not allow arbitrary status changes that bypass the existing reservation lifecycle.
+
+## 3.9 Pickup Management
+
+Create a fast pickup counter interface.
+
+Features:
+
+- Search reservation.
+- Select eligible reservation.
+- Enter pickup code.
+- Scan QR code if genuinely implemented.
+- Verify using existing secure backend.
+- Display success or failure.
+- Prevent duplicate pickup.
+- Show completed pickup history.
+
+The pickup process should be simple enough for a shop employee to use during busy hours.
+
+## 3.10 Business Analytics
+
+Display:
+
+- Food listings created.
+- Quantity listed.
+- Quantity reserved.
+- Successful pickups.
+- Cancellation rate.
+- Inventory utilization.
+- Best-performing listings.
+- Daily and weekly activity.
+
+Use real database data.
+
+Do not invent revenue or profit.
+
+# PART 4 — ADMIN WORKSPACE
+
+The administrator manages the entire platform across multiple geographic regions.
+
+This must be designed with scalability in mind.
+
+TAVLO should be able to operate across:
+
+- Multiple areas.
+- Multiple localities.
+- Multiple cities.
+- Multiple districts.
+- Multiple states.
+- Multiple countries.
+
+Do not design the admin dashboard as if the entire platform operates in one town.
+
+## 4.1 Admin Dashboard
+
+Create a full-screen operational overview.
+
+Display:
+
+- Total customers.
+- Total businesses.
+- Pending business applications.
+- Verified businesses.
+- Rejected and suspended businesses.
+- Total listings.
+- Active listings.
+- Reservations.
+- Completed pickups.
+- Platform activity.
+
+Include:
+
+- Registration trends.
+- Listing trends.
+- Reservation trends.
+- Pickup performance.
+- Regional performance.
+- Pending administrative tasks.
+- Recent activity.
+
+All statistics must come from actual database records.
+
+## 4.2 Geographic Management
+
+Create a dedicated Geographic Management section.
+
+Suggested hierarchy:
+
+COUNTRY
+  STATE
+    DISTRICT
+      CITY / TOWN
+        AREA / LOCALITY
+          BUSINESS LOCATIONS
+
+Administrators should be able to:
+
+- Select country.
+- Select state.
+- Select district.
+- Select city.
+- Select area.
+- View businesses in that region.
+- View customers by region where appropriate.
+- View food listings by region.
+- View reservations by region.
+- Compare regional platform activity.
+- Filter analytics by geographic scope.
+
+Support search by area, city, district and postal code.
+
+Use structured location data, not inconsistent free-text comparisons.
+
+Do not assume city names are globally unique.
+
+## 4.3 Geographic Dashboard Filters
+
+Provide a global region selector:
+
+- All countries.
+- Country.
+- State.
+- District.
+- City.
+- Area.
+
+The selected geographic scope must update relevant dashboard statistics, lists and charts.
+
+Show the current scope clearly.
+
+Provide a reset-to-global option.
+
+If no region has data, display a proper empty state.
+
+## 4.4 Business Approvals
+
+Improve the current approval queue.
+
+Show:
+
+- Business details.
+- Owner information.
+- Business location.
+- Documents submitted.
+- Verification status.
+- Registration date.
+- Business category.
+- Existing approval status.
+
+Admin actions:
+
+- Inspect application.
+- View permitted documents securely.
+- Approve business.
+- Reject business with a reason.
+- Request additional documents.
+- Suspend business.
+- Reinstate business where permitted.
+
+Approval must be a deliberate action.
+
+Document verification and platform business approval should remain distinguishable.
+
+## 4.5 Regional Business Management
+
+Provide filters by:
+
+- Country.
+- State.
+- District.
+- City.
+- Area.
+- Business category.
+- Verification status.
+- Approval status.
+
+Allow administrators to inspect business locations on a map.
+
+Identify duplicate or suspicious location submissions where possible, but do not automatically reject legitimate businesses.
+
+## 4.6 Customer Management
+
+Provide:
+
+- Customer directory.
+- Search.
+- Geographic filters.
+- Registration date.
+- Account status.
+- Reservation history.
+- Account details.
+
+Respect privacy and role permissions.
+
+## 4.7 Food Moderation
+
+Provide:
+
+- Listing directory.
+- Business details.
+- Location.
+- Listing status.
+- Food safety information.
+- Allergen information.
+- Moderation history.
+- Appropriate moderation actions.
+
+## 4.8 Reservations and Pickup Logs
+
+Provide regional filters for:
+
+- Reservations.
+- Completed pickups.
+- Cancellations.
+- Pickup verification logs.
+
+Allow administrators to inspect suspicious activity without exposing secrets or bypassing business rules.
+
+## 4.9 Platform Analytics
+
+Provide:
+
+- Country-wise activity.
+- State-wise activity.
+- District-wise activity.
+- City-wise activity.
+- Area-wise activity.
+- Business growth.
+- Customer growth.
+- Food listing volume.
+- Reservations.
+- Completed pickups.
+- Cancellation rates.
+
+Provide useful date filters:
+
+- Today.
+- Last 7 days.
+- Last 30 days.
+- Last 90 days.
+- Custom date range.
+
+Charts must use real records.
+
+Do not make unsupported impact claims.
+
+## 4.10 Admin roles and regional permissions
+
+Keep the current ADMIN role secure.
+
+Design the architecture so regional administrators or moderation staff could be supported in the future.
+
+Do not introduce new privileged roles or permission bypasses without a deliberate authorization design.
+
+For now, preserve the existing secure admin authorization.
+
+# PART 5 — LOCATION AND GEOGRAPHIC DATA ARCHITECTURE
+
+Inspect the existing database before making changes.
+
+The platform must support structured geographic information.
+
+Avoid storing all location information as one unstructured address string.
+
+Where needed, introduce normalized location entities or structured fields.
+
+Potential data model:
+
+- Countries.
+- States.
+- Districts.
+- Cities or towns.
+- Areas or localities.
+- Business locations.
+- Branch locations.
+
+Store:
+
+- Stable identifiers.
+- Parent geographic relationships.
+- Display names.
+- Postal codes where appropriate.
+- Latitude and longitude where available.
+
+Business and branch records must reference valid geographic records where appropriate.
+
+Do not create an unnecessarily complicated geographic database if the existing schema already supports equivalent functionality.
+
+For map-based queries:
+
+- Use indexed latitude/longitude or an appropriate geospatial approach.
+- Avoid loading all business locations for every customer.
+- Support distance-based filtering.
+- Use reliable coordinate calculations.
+- Handle missing coordinates gracefully.
+
+Do not fabricate location data.
+
+# PART 6 — NOTIFICATIONS AND PRACTICAL OPERATIONS
+
+Implement a useful notification experience.
+
+Examples:
+
+CUSTOMER:
+- Reservation confirmed.
+- Reservation cancelled.
+- Pickup reminder.
+- Pickup completed.
+
+BUSINESS:
+- New reservation.
+- Business approval update.
+- Document review result.
+- Listing running low or sold out.
+- Pickup completed.
+
+ADMIN:
+- New business application.
+- Documents awaiting review.
+- Business moderation events.
+- Important platform activity.
+
+Use the existing infrastructure where possible.
+
+If persistent in-app notifications need a database extension, assess and implement a safe migration.
+
+Do not display fake notification counts.
+
+# PART 7 — SEARCH, FILTERING AND NAVIGATION
+
+Provide useful search in the appropriate workspaces.
+
+Customer:
+- Food.
+- Business.
+- Category.
+- Area.
+
+Business:
+- Listings.
+- Reservations.
+- Pickup references.
+
+Admin:
+- Customers.
+- Businesses.
+- Documents.
+- Listings.
+- Reservations.
+- Geographic regions.
+
+All filters and sorting must work against actual data.
+
+Use server-side pagination for large datasets.
+
+Preserve search and filter state when practical.
+
+# PART 8 — SECURITY AND PRIVACY
+
+Maintain all existing security protections.
+
+Additionally verify:
+
+- Private business documents are never publicly accessible.
+- Only authorized admins can review verification documents.
+- Businesses can access only their own data.
+- Customers can access only their own reservations and profile.
+- Admin endpoints enforce verified ADMIN sessions.
+- Geographic filters cannot be used to bypass authorization.
+- Uploaded files are validated by the backend.
+- No arbitrary file paths are accepted.
+- Location information is not exposed unnecessarily.
+- Secrets never appear in frontend code.
+- No authentication or role checks are implemented only in the UI.
+
+Use parameterized SQL and transactions.
+
+Do not weaken CSRF or session security.
+
+# PART 9 — ANIMATIONS AND USER EXPERIENCE
+
+Use restrained, purposeful motion.
+
+Implement:
+
+- Smooth sidebar collapse and expansion.
+- Short page transitions.
+- Card hover feedback.
+- Animated dropdowns.
+- Confirmation dialogs.
+- Loading skeletons.
+- Chart entrance animations.
+- Map marker interactions.
+- Notification transitions.
+
+Keep animations lightweight.
+
+Avoid distracting movement.
+
+Respect accessibility and reduced-motion settings.
+
+Every page must have:
+
+- Loading state.
+- Empty state.
+- Error state.
+- Success feedback.
+- Accessible forms.
+- Clear labels.
+- Responsive layouts.
+
+# PART 10 — DEVELOPMENT AND DATABASE SAFETY
+
+Before implementing:
+
+1. Inspect all existing routes.
+2. Inspect all existing APIs.
+3. Inspect all database tables and constraints.
+4. Inspect the existing design system.
+5. Identify which requested features already exist.
+6. Identify missing features.
+7. Plan minimal compatible changes.
+
+Do not rewrite working code just to achieve a different structure.
+
+If database changes are necessary:
+
+- Create a versioned migration.
+- Preserve existing records.
+- Add appropriate indexes and constraints.
+- Use safe defaults.
+- Do not drop or truncate existing tables.
+- Do not run destructive SQL automatically.
+- Verify rollback or recovery strategy.
+- Report all schema changes.
+
+For map integrations:
+
+- Identify the actual provider.
+- Identify required API keys.
+- Keep keys server-side when appropriate.
+- Restrict public map keys to permitted domains and APIs.
+- Do not claim a map feature works until it is tested.
+
+For document storage:
+
+- Use private storage.
+- Enforce access permissions.
+- Do not expose private files through public uploads.
+
+# PART 11 — COMPLETE END-TO-END TESTING
+
+Test the real workflows.
+
+## Customer
+
+- Sign in.
+- Select location.
+- Discover nearby food.
+- Open listing.
+- Reserve.
+- View reservation.
+- Cancel when permitted.
+- Verify pickup status.
+- Update profile.
+- Sign out.
+
+## Business
+
+- Sign in.
+- View approval status.
+- Complete business profile.
+- Submit verification documents.
+- Set business location using the map.
+- Edit address.
+- Create listing.
+- Manage inventory.
+- Receive reservations.
+- Verify pickups.
+- View analytics.
+- Sign out.
+
+## Admin
+
+- Sign in.
+- View global overview.
+- Filter by country.
+- Filter by state.
+- Filter by district.
+- Filter by city.
+- Filter by area.
+- Inspect business application.
+- Review documents.
+- Approve or reject business.
+- Inspect listings.
+- Moderate listings.
+- View reservations.
+- View pickup logs.
+- View regional analytics.
+- Sign out.
+
+## Security
+
+Test:
+
+- Cross-role access.
+- Unauthorized document access.
+- Invalid sessions.
+- Invalid file uploads.
+- Unauthorized business edits.
+- Unauthorized admin actions.
+- Geographic data access controls.
+- Reservation integrity.
+- Pickup verification integrity.
+
+Use isolated test data.
+
+Never delete actual customer, business or reservation data.
+
+# PART 12 — FINAL ACCEPTANCE CRITERIA
+
+The work is complete only when:
+
+1. All three dashboards use the full available viewport.
+2. Duplicate top navigation has been removed.
+3. Sidebar navigation is complete and consistent.
+4. Sign Out is always accessible.
+5. Customer experience is optimized for food discovery and pickup.
+6. Business experience supports actual daily operations.
+7. Business location selection works with real coordinates.
+8. Business verification documents are securely managed.
+9. Admin can manage businesses across geographic regions.
+10. Geographic filters work at country, state, district, city and area levels where data is available.
+11. Listings, reservations and inventory remain connected.
+12. Notifications reflect actual events.
+13. All pages use real database data.
+14. Responsive layouts work.
+15. Existing authentication and core functionality remain intact.
+16. Build and type checks pass.
+17. Integration tests pass.
+
+# FINAL DELIVERY REPORT
+
+Provide a clear report:
+
+- Dashboard layout changes.
+- Customer features completed.
+- Business features completed.
+- Verification and document handling completed.
+- Location and map integration completed.
+- Admin geographic management completed.
+- New database migrations.
+- New or reused API endpoints.
+- Security tests.
+- End-to-end workflow results.
+- Responsive testing.
+- Build results.
+- Remaining configuration requirements.
+
+Mark each feature PASS, FAIL or BLOCKED.
+
+Do not claim completion based on UI appearance alone.
+
+# FINAL PRODUCT VISION
+
+TAVLO should become a location-aware surplus-food marketplace that can scale from a small local area to multiple cities, states and countries.
+
+Customers should easily find affordable surplus food nearby.
+
+Businesses should be able to manage food, locations, verification and pickups without complicated operations.
+
+Administrators should be able to understand and manage the platform geographically, operationally and securely.
+
+Maintain the current TAVLO visual identity, but make the entire experience feel like a polished, real-world product.
+
+Implement the actual functionality, not just mockups.
+
+Preserve the existing working application and verify every important workflow before reporting completion.

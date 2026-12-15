@@ -1,0 +1,318 @@
+/* Page Transition */
+@keyframes tavloPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tavloHeroUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tavloHeroMediaEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tavloCardStagger {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tavloSkeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes tavloModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.page-enter {
+  animation: tavloPageEnter 240ms var(--ease-out) both;
+}
+
+/* Landing Hero Staggered Entrance */
+.hero-anim-kicker {
+  animation: tavloHeroUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.hero-anim-title {
+  animation: tavloHeroUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+}
+
+.hero-anim-lead {
+  animation: tavloHeroUp 560ms cubic-bezier(0.22, 1, 0.36, 1) 130ms both;
+}
+
+.hero-anim-actions {
+  animation: tavloHeroUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+
+.hero-media-reveal {
+  animation: tavloHeroMediaEnter 640ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.hero-pillar-reveal {
+  animation: tavloHeroUp 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(220ms + var(--stagger-index, 0) * 75ms);
+}
+
+/* Fail-Open Scroll-Triggered Reveals (hidden only when JS IntersectionObserver attaches) */
+.reveal-enabled [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-enabled [data-reveal='left'] {
+  transform: translate3d(-18px, 6px, 0);
+}
+
+.reveal-enabled [data-reveal='right'] {
+  transform: translate3d(18px, 6px, 0);
+}
+
+.reveal-enabled [data-reveal='scale'] {
+  transform: translate3d(0, 10px, 0) scale(0.98);
+}
+
+.reveal-enabled [data-reveal='line'] {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-enabled [data-reveal='visible'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Staggered Storytelling & Card Groups */
+.reveal-enabled [data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--stagger-i, 0) * 90ms);
+}
+
+.reveal-enabled [data-reveal-stagger='visible'] > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Lighter, faster motion on compact mobile screens */
+@media (max-width: 767px) {
+  .reveal-enabled [data-reveal],
+  .reveal-enabled [data-reveal='left'],
+  .reveal-enabled [data-reveal='right'],
+  .reveal-enabled [data-reveal='scale'] {
+    transform: translate3d(0, 8px, 0);
+    transition-duration: 380ms;
+  }
+
+  .reveal-enabled [data-reveal='visible'] {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .reveal-enabled [data-reveal-stagger] > * {
+    transform: translate3d(0, 8px, 0);
+    transition-duration: 360ms;
+    transition-delay: calc(var(--stagger-i, 0) * 55ms);
+  }
+
+  .reveal-enabled [data-reveal-stagger='visible'] > * {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Staggered Food Cards (Explore & Nearby Stores) */
+.stagger-card {
+  animation: tavloCardStagger 320ms var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+}
+
+/* Skeleton Loaders */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-sage-soft) 25%,
+    var(--color-cream-elevated) 50%,
+    var(--color-sage-soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: tavloSkeletonShimmer 1.35s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  padding-bottom: var(--space-4);
+}
+
+.skeleton-media {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: 0;
+}
+
+.skeleton-line {
+  height: 14px;
+  margin-inline: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.skeleton-line--short {
+  width: 55%;
+}
+
+.skeleton-line--title {
+  height: 20px;
+  width: 82%;
+}
+
+/* Accessible Modal Dialog */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: rgba(25, 59, 53, 0.56);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 44px rgba(25, 59, 53, 0.22);
+  padding: var(--space-6);
+  animation: tavloModalIn 200ms var(--ease-out) both;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* Toast Notifications */
+.toast-region {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  background-color: var(--color-forest);
+  color: var(--color-white);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  box-shadow: 0 10px 26px rgba(25, 59, 53, 0.24);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  animation: tavloModalIn 180ms var(--ease-out) both;
+}
+
+.toast-item--error {
+  background-color: #7d2f1a;
+}
+
+.toast-item--success {
+  background-color: var(--color-forest);
+}
+
+.toast-close {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .hero-anim-kicker,
+  .hero-anim-title,
+  .hero-anim-lead,
+  .hero-anim-actions,
+  .hero-media-reveal,
+  .hero-pillar-reveal,
+  .stagger-card,
+  .modal-panel,
+  .toast-item,
+  .skeleton {
+    animation: none !important;
+  }
+
+  .reveal-enabled [data-reveal],
+  .reveal-enabled [data-reveal-stagger] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

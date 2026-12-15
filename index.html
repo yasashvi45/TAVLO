@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TAVLO — Good Food. New Value.</title>
+    <meta
+      name="description"
+      content="TAVLO connects local bakeries, grocers, and kitchens with neighborhood customers to reserve safe surplus food before close."
+    />
+    <meta property="og:title" content="TAVLO — Good Food. New Value." />
+    <meta
+      property="og:description"
+      content="Discover and reserve fresh surplus food from verified neighborhood businesses at fair prices."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/base.css" />
+    <link rel="stylesheet" href="/src/styles/layout.css" />
+    <link rel="stylesheet" href="/src/styles/components.css" />
+    <link rel="stylesheet" href="/src/styles/pages.css" />
+    <link rel="stylesheet" href="/src/styles/animations.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <a href="#main-content" class="skip-link">Skip to main content</a>
+      <div id="gmp-quota-banner" class="gmp-quota-banner" hidden role="status" aria-live="polite">
+        <div class="container gmp-quota-banner-inner">
+          <p class="gmp-quota-banner-text">
+            Interactive Google Maps quota is currently exhausted for this demo key. Manual city/area discovery and pickup booking remain fully functional. See
+            <a
+              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+              target="_blank"
+              rel="noopener noreferrer"
+            >maps developer site</a>
+            for details.
+          </p>
+          <button type="button" id="gmp-quota-dismiss" class="btn btn-secondary btn-sm">Dismiss</button>
+        </div>
+      </div>
+      <header id="site-header" class="site-header"></header>
+      <main id="main-content" class="site-main" tabindex="-1"></main>
+      <footer id="site-footer" class="site-footer"></footer>
+    </div>
+    <div id="cart-drawer-root"></div>
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div id="modal-root"></div>
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>
