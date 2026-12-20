@@ -1,5 +1,4 @@
 # TAVLO – Surplus Food Marketplace
-LIVE:https://tavlo-d1b130alt-yasashvichowdaryvallepalli-5916s-projects.vercel.app/
 
 **Rescue Food. Reduce Waste. Make Every Meal Matter.**
 
