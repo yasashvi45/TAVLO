@@ -1,5 +1,5 @@
 # TAVLO – Surplus Food Marketplace
-
+LIVE:https://tavlo-d1b130alt-yasashvichowdaryvallepalli-5916s-projects.vercel.app/
 **Rescue Food. Reduce Waste. Make Every Meal Matter.**
 
 TAVLO is a full-stack surplus food marketplace that connects customers with local restaurants, bakeries, and food businesses offering surplus food at affordable prices. It helps reduce food waste by making surplus food discoverable, reservable, and available for convenient pickup.
