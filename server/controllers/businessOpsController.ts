@@ -1,11 +1,10 @@
-import fs from 'fs';
 import type {NextFunction, Response} from 'express';
 import {queryDb, withTransaction} from '../config/db.ts';
 import type {AuthenticatedRequest} from '../middleware/auth.ts';
 import {ApiError} from '../middleware/errorHandler.ts';
 import {
-  resolvePrivateDocumentPath,
-  sanitizeOriginalFilename,
+  deleteStoredPrivateFile,
+  sendStoredPrivateFile,
   storePrivateVerificationDocument,
 } from '../services/documentStorage.ts';
 import {isValidCoordinates} from '../services/geoService.ts';
@@ -390,7 +389,7 @@ export async function uploadBusinessVerificationDoc(
       throw new ApiError(400, 'Please attach a PDF, JPEG, PNG, or WebP document file.', 'MISSING_FILE');
     }
 
-    const stored = storePrivateVerificationDocument({
+    const stored = await storePrivateVerificationDocument({
       businessId: biz.id,
       dataUrl,
       originalFilename,
@@ -490,15 +489,12 @@ export async function streamBusinessVerificationDoc(
       throw new ApiError(403, 'You do not have permission to view this private document.', 'FORBIDDEN');
     }
 
-    const filePath = resolvePrivateDocumentPath(doc.storage_key);
-    res.setHeader('Content-Type', doc.mime_type);
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${sanitizeOriginalFilename(doc.original_filename)}"`,
-    );
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(filePath);
+    await sendStoredPrivateFile(res, {
+      storageKey: doc.storage_key,
+      mimeType: doc.mime_type,
+      originalFilename: doc.original_filename,
+      kind: 'verification_doc',
+    });
   } catch (err) {
     next(err);
   }
@@ -535,12 +531,7 @@ export async function deleteBusinessVerificationDoc(
       docId,
       biz.id,
     ]);
-    try {
-      const p = resolvePrivateDocumentPath(doc.storage_key);
-      if (fs.existsSync(p)) fs.unlinkSync(p);
-    } catch {
-      // ignore missing file cleanup
-    }
+    await deleteStoredPrivateFile(doc.storage_key, 'verification_doc');
 
     res.status(200).json({deleted: true, id: docId});
   } catch (err) {

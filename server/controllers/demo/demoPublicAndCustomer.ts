@@ -3,8 +3,7 @@ import type {NextFunction, Request, Response} from 'express';
 import {queryDb, withTransaction} from '../../config/db.ts';
 import {ApiError} from '../../middleware/errorHandler.ts';
 import {
-  resolvePrivateSupportAttachmentPath,
-  sanitizeOriginalFilename,
+  sendStoredPrivateFile,
   storePrivateSupportAttachment,
 } from '../../services/documentStorage.ts';
 import {
@@ -4106,7 +4105,7 @@ export async function demoCreateSupportTicket(req: Request, res: Response, next:
         [t.id, user.id, user.role, message],
       );
       if (attachmentDataUrl && attachmentDataUrl.startsWith('data:')) {
-        const stored = storePrivateSupportAttachment({ticketId: t.id, dataUrl: attachmentDataUrl, originalFilename: attachmentFilename});
+        const stored = await storePrivateSupportAttachment({ticketId: t.id, dataUrl: attachmentDataUrl, originalFilename: attachmentFilename});
         await client.query(
           `INSERT INTO support_ticket_attachments (ticket_id, message_id, uploaded_by_user_id, storage_key, original_filename, mime_type, file_size_bytes)
            VALUES ($1, $2, $3, $4, $5, $6, $7)`,
@@ -4283,7 +4282,7 @@ export async function demoReplySupportTicket(req: Request, res: Response, next: 
       );
 
       if (attachmentDataUrl && attachmentDataUrl.startsWith('data:')) {
-        const stored = storePrivateSupportAttachment({ticketId: ticket.id, dataUrl: attachmentDataUrl, originalFilename: attachmentFilename});
+        const stored = await storePrivateSupportAttachment({ticketId: ticket.id, dataUrl: attachmentDataUrl, originalFilename: attachmentFilename});
         await client.query(
           `INSERT INTO support_ticket_attachments (ticket_id, message_id, uploaded_by_user_id, storage_key, original_filename, mime_type, file_size_bytes)
            VALUES ($1, $2, $3, $4, $5, $6, $7)`,
@@ -4416,15 +4415,12 @@ export async function demoStreamSupportAttachment(req: Request, res: Response, n
       throw new ApiError(403, 'Permission denied.', 'FORBIDDEN');
     }
 
-    const filePath = resolvePrivateSupportAttachmentPath(att.storage_key);
-    res.setHeader('Content-Type', att.mime_type);
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${sanitizeOriginalFilename(att.original_filename)}"`,
-    );
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(filePath);
+    await sendStoredPrivateFile(res, {
+      storageKey: att.storage_key,
+      mimeType: att.mime_type,
+      originalFilename: att.original_filename,
+      kind: 'support_attachment',
+    });
   } catch (err) {
     next(err);
   }

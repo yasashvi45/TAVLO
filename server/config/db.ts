@@ -8,7 +8,11 @@ import {envConfig, getNeonReadiness} from './env.ts';
 
 const {Pool} = pg;
 
-let pool: PgPool | null = null;
+const globalForDb = globalThis as typeof globalThis & {
+  __tavloPgPool?: PgPool | null;
+};
+
+let pool: PgPool | null = globalForDb.__tavloPgPool ?? null;
 
 export const REQUIRED_TABLES = [
   'users',
@@ -40,14 +44,17 @@ export function getDbPool(): PgPool | null {
       ssl: envConfig.databaseUrl.includes('sslmode=disable')
         ? false
         : {rejectUnauthorized: true},
-      max: 10,
-      idleTimeoutMillis: 30000,
+      max: envConfig.isServerless ? 3 : 10,
+      idleTimeoutMillis: envConfig.isServerless ? 10000 : 30000,
       connectionTimeoutMillis: 10000,
+      allowExitOnIdle: envConfig.isServerless,
     });
 
     pool.on('error', (err) => {
       console.error('[TAVLO DB Pool Error]', err.message);
     });
+
+    globalForDb.__tavloPgPool = pool;
   }
 
   return pool;

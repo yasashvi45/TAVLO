@@ -147,6 +147,8 @@ export async function applyIncrementalMigrations(): Promise<{applied: string[]}>
 }
 
 const isDirectExecution =
+  !process.env.VERCEL &&
+  !process.env.AWS_LAMBDA_FUNCTION_NAME &&
   Boolean(process.argv[1]) &&
   path.resolve(process.argv[1]) === path.resolve(__filename);
 

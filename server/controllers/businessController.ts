@@ -1,11 +1,9 @@
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
 import type {NextFunction, Response} from 'express';
 import {queryDb, withTransaction} from '../config/db.ts';
 import {hasPersistentPickupCodeSecret} from '../config/env.ts';
 import type {AuthenticatedRequest} from '../middleware/auth.ts';
 import {ApiError} from '../middleware/errorHandler.ts';
+import {storePublicFoodImage} from '../services/documentStorage.ts';
 import {isValidCoordinates} from '../services/geoService.ts';
 import {dispatchNotification, notifyFollowersOfNewListing} from '../services/notificationService.ts';
 import {creditPointsForCompletedOrder} from '../services/pointsService.ts';
@@ -1604,45 +1602,8 @@ export async function uploadBusinessFoodImage(
 
     const body = req.body || {};
     const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl : '';
-    const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) {
-      throw new ApiError(400, 'Upload must be a valid JPEG, PNG, or WebP image.', 'INVALID_IMAGE_FILE');
-    }
-
-    const mimeType = match[1];
-    const buffer = Buffer.from(match[2], 'base64');
-    if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) {
-      throw new ApiError(400, 'Image size must be under 2 MB.', 'IMAGE_TOO_LARGE');
-    }
-
-    const isJpeg = mimeType === 'image/jpeg' && buffer[0] === 0xff && buffer[1] === 0xd8;
-    const isPng =
-      mimeType === 'image/png' &&
-      buffer[0] === 0x89 &&
-      buffer[1] === 0x50 &&
-      buffer[2] === 0x4e &&
-      buffer[3] === 0x47;
-    const isWebp =
-      mimeType === 'image/webp' &&
-      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
-      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
-
-    if (!isJpeg && !isPng && !isWebp) {
-      throw new ApiError(400, 'Image content does not match declared file format.', 'INVALID_IMAGE_BYTES');
-    }
-
-    const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
-    const uploadsDir = path.resolve(process.cwd(), 'uploads');
-    fs.mkdirSync(uploadsDir, {recursive: true});
-
-    const filename = `${crypto.randomUUID()}.${ext}`;
-    const targetPath = path.resolve(uploadsDir, filename);
-    if (!targetPath.startsWith(uploadsDir + path.sep)) {
-      throw new ApiError(400, 'Invalid upload path.', 'INVALID_PATH');
-    }
-
-    fs.writeFileSync(targetPath, buffer);
-    res.status(201).json({imageUrl: `/uploads/${filename}`});
+    const {imageUrl} = await storePublicFoodImage({dataUrl});
+    res.status(201).json({imageUrl});
   } catch (err) {
     next(err);
   }

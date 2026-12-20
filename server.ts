@@ -2,10 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import express from 'express';
+import {createApiApp} from './server/app.ts';
 import {envConfig} from './server/config/env.ts';
 import {applyIncrementalMigrations} from './server/db/migrate.ts';
 import {ensureLaunchDataSeeded} from './server/services/rajaLaunchSeedService.ts';
-import apiRouter from './server/routes/index.ts';
 import {errorHandler} from './server/middleware/errorHandler.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -22,34 +22,10 @@ async function startServer(): Promise<void> {
     );
   }
 
-  const app = express();
-
-  app.set('trust proxy', 1);
-  app.disable('x-powered-by');
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=()');
-    next();
+  const app = createApiApp({
+    enableLocalUploads: !envConfig.isServerless,
+    attachErrorHandler: false,
   });
-  app.use(express.json({limit: '8mb'}));
-  app.use(express.urlencoded({extended: true, limit: '2mb'}));
-
-  const uploadsDir = path.resolve(process.cwd(), 'uploads');
-  fs.mkdirSync(uploadsDir, {recursive: true});
-  app.use(
-    '/uploads',
-    express.static(uploadsDir, {
-      index: false,
-      fallthrough: false,
-      setHeaders: (res) => {
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-      },
-    }),
-  );
-
-  // REST API routes
-  app.use('/api', apiRouter);
 
   if (!envConfig.isProduction) {
     const {createServer: createViteServer} = await import('vite');

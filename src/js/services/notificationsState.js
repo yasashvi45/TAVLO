@@ -19,9 +19,32 @@ let pollTimer = null;
 let eventSource = null;
 let reconnectTimer = null;
 let sseRetryCount = 0;
+let sseModeKnown = null; // 'sse' | 'polling' | null
+let probeInFlight = false;
+let visibilityBound = false;
 let inFlightFetchKey = null;
 let inFlightFetchPromise = null;
 const listeners = new Set();
+
+function handleVisibilityChange() {
+  if (document.visibilityState !== 'visible') return;
+  const {user, demoSession} = getAppState();
+  if (user || demoSession?.isDemo) {
+    refreshUnreadCount();
+  }
+}
+
+function bindVisibilityListener() {
+  if (visibilityBound || typeof document === 'undefined') return;
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  visibilityBound = true;
+}
+
+function unbindVisibilityListener() {
+  if (!visibilityBound || typeof document === 'undefined') return;
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
+  visibilityBound = false;
+}
 
 function notify() {
   const snapshot = getNotificationsState();
@@ -69,7 +92,10 @@ export function resetNotificationsState() {
     window.clearInterval(pollTimer);
     pollTimer = null;
   }
+  unbindVisibilityListener();
   sseRetryCount = 0;
+  sseModeKnown = null;
+  probeInFlight = false;
   inFlightFetchKey = null;
   inFlightFetchPromise = null;
   closeStream();
@@ -109,27 +135,16 @@ export async function refreshUnreadCount() {
   return state.unreadCount;
 }
 
-export function startNotificationStream() {
-  const {user, demoSession} = getAppState();
-  const isDemo = Boolean(demoSession?.isDemo);
-  if (!user && !isDemo) {
-    resetNotificationsState();
-    return;
-  }
-
-  refreshUnreadCount();
-
+function startPollingLoop(intervalMs) {
   if (pollTimer) window.clearInterval(pollTimer);
   pollTimer = window.setInterval(() => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
     const {user: curUser, demoSession: curDemo} = getAppState();
     if (curUser || curDemo?.isDemo) refreshUnreadCount();
-  }, isDemo ? 25000 : 60000);
+  }, intervalMs);
+}
 
-  if (isDemo) {
-    closeStream();
-    return;
-  }
-
+function openSseStream() {
   if (typeof window.EventSource !== 'function' || eventSource || sseRetryCount >= 3) return;
 
   try {
@@ -183,13 +198,71 @@ export function startNotificationStream() {
       if (cur && !reconnectTimer && sseRetryCount < 3) {
         reconnectTimer = window.setTimeout(() => {
           reconnectTimer = null;
-          startNotificationStream();
+          openSseStream();
         }, 12000);
       }
     };
   } catch {
     // Fallback cleanly to interval polling
   }
+}
+
+export function startNotificationStream() {
+  const {user, demoSession} = getAppState();
+  const isDemo = Boolean(demoSession?.isDemo);
+  if (!user && !isDemo) {
+    resetNotificationsState();
+    return;
+  }
+
+  bindVisibilityListener();
+  refreshUnreadCount();
+
+  if (isDemo) {
+    closeStream();
+    startPollingLoop(25000);
+    return;
+  }
+
+  // Polling interval scales down when SSE is unavailable (e.g., serverless deployments)
+  startPollingLoop(sseModeKnown === 'polling' ? 30000 : 60000);
+
+  if (sseModeKnown === 'polling') {
+    closeStream();
+    return;
+  }
+  if (sseModeKnown === 'sse') {
+    openSseStream();
+    return;
+  }
+  if (probeInFlight || typeof window.EventSource !== 'function') return;
+
+  probeInFlight = true;
+  apiGet('/api/notifications/stream?check=1', {skipAuthClear: true})
+    .then((res) => {
+      const {user: curUser, demoSession: curDemo} = getAppState();
+      if (!curUser || curDemo?.isDemo) return;
+      if (res && res.streamingSupported === false) {
+        sseModeKnown = 'polling';
+        closeStream();
+        startPollingLoop(30000);
+        if (typeof res.unreadCount === 'number') {
+          state = {...state, unreadCount: res.unreadCount, unreadCountError: false};
+          notify();
+        }
+      } else {
+        sseModeKnown = 'sse';
+        openSseStream();
+      }
+    })
+    .catch(() => {
+      sseModeKnown = 'polling';
+      closeStream();
+      startPollingLoop(30000);
+    })
+    .finally(() => {
+      probeInFlight = false;
+    });
 }
 
 export function startNotificationPolling() {

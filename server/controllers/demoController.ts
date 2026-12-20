@@ -45,8 +45,18 @@ function pruneRevokedDemoTokens(now = Date.now()): void {
   }
 }
 
+let warnedEphemeralDemoSecret = false;
+
 function getDemoSigningSecret(): string {
-  return process.env.DEMO_SESSION_SECRET?.trim() || envConfig.pickupCodeSecret || EPHEMERAL_DEMO_KEY;
+  const configured = envConfig.demoSessionSecret || envConfig.pickupCodeSecret;
+  if (configured) return configured;
+  if (envConfig.isServerless && !warnedEphemeralDemoSecret) {
+    warnedEphemeralDemoSecret = true;
+    console.warn(
+      '[TAVLO Demo] DEMO_SESSION_SECRET is not set on this serverless runtime; demo cookies will not verify across cold starts or instances.',
+    );
+  }
+  return EPHEMERAL_DEMO_KEY;
 }
 
 function isHttpsRequest(req: Request): boolean {

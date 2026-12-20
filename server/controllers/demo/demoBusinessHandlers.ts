@@ -1,14 +1,11 @@
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
 import type {NextFunction, Request, Response} from 'express';
 import {queryDb, withTransaction} from '../../config/db.ts';
 import {ApiError} from '../../middleware/errorHandler.ts';
 import {
-  matchesMagicBytes,
-  resolvePrivateDocumentPath,
-  sanitizeOriginalFilename,
+  deleteStoredPrivateFile,
+  sendStoredPrivateFile,
   storePrivateVerificationDocument,
+  storePublicFoodImage,
 } from '../../services/documentStorage.ts';
 import {isValidCoordinates} from '../../services/geoService.ts';
 import {
@@ -546,7 +543,7 @@ export async function demoUploadBusinessVerificationDoc(req: Request, res: Respo
     if (expiresAt && !isValidIsoDate(expiresAt)) throw new ApiError(400, 'Invalid document expiry date.', 'INVALID_EXPIRY_DATE');
     if (!dataUrl) throw new ApiError(400, 'Please attach a PDF, JPEG, PNG, or WebP document file.', 'MISSING_FILE');
 
-    const stored = storePrivateVerificationDocument({businessId: biz.id, dataUrl, originalFilename});
+    const stored = await storePrivateVerificationDocument({businessId: biz.id, dataUrl, originalFilename});
     const inserted = await withTransaction(async (client) => {
       const ins = await client.query<{id: string; status: string; created_at: string}>(
         `INSERT INTO business_verification_documents (
@@ -597,15 +594,12 @@ export async function demoStreamBusinessVerificationDoc(req: Request, res: Respo
     if (docRes.rows.length === 0) throw new ApiError(404, 'Verification document not found.', 'DOC_NOT_FOUND');
     const doc = docRes.rows[0];
     if (doc.business_id !== biz.id) throw new ApiError(403, 'Forbidden.', 'FORBIDDEN');
-    const filePath = resolvePrivateDocumentPath(doc.storage_key);
-    res.setHeader('Content-Type', doc.mime_type);
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${sanitizeOriginalFilename(doc.original_filename)}"`,
-    );
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(filePath);
+    await sendStoredPrivateFile(res, {
+      storageKey: doc.storage_key,
+      mimeType: doc.mime_type,
+      originalFilename: doc.original_filename,
+      kind: 'verification_doc',
+    });
   } catch (err) {
     next(err);
   }
@@ -623,10 +617,7 @@ export async function demoDeleteBusinessVerificationDoc(req: Request, res: Respo
     if (docRes.rows.length === 0) throw new ApiError(404, 'Verification document not found.', 'DOC_NOT_FOUND');
     if (docRes.rows[0].status === 'VERIFIED') throw new ApiError(409, 'Verified documents cannot be deleted.', 'CANNOT_DELETE_VERIFIED_DOC');
     await queryDb(`DELETE FROM business_verification_documents WHERE id = $1 AND business_id = $2`, [docId, biz.id]);
-    try {
-      const p = resolvePrivateDocumentPath(docRes.rows[0].storage_key);
-      if (fs.existsSync(p)) fs.unlinkSync(p);
-    } catch { /* ignore */ }
+    await deleteStoredPrivateFile(docRes.rows[0].storage_key, 'verification_doc');
     res.status(200).json({deleted: true, id: docId});
   } catch (err) {
     next(err);
@@ -1291,21 +1282,8 @@ export async function demoUploadBusinessFoodImage(req: Request, res: Response, n
   try {
     await getOwnedDemoBusiness(resolveDemoRequestUser(req).id);
     const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
-    const match = dataUrl.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
-    if (!match) throw new ApiError(400, 'Upload must be a valid JPEG, PNG, or WebP image.', 'INVALID_IMAGE_FILE');
-    const mimeType = match[1];
-    const buffer = Buffer.from(match[2], 'base64');
-    if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024) throw new ApiError(400, 'Image size must be under 2 MB.', 'IMAGE_TOO_LARGE');
-    if (!matchesMagicBytes(mimeType, buffer)) {
-      throw new ApiError(400, 'Uploaded image file signature does not match JPEG, PNG, or WebP.', 'INVALID_IMAGE_FILE');
-    }
-
-    const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
-    const uploadsDir = path.resolve(process.cwd(), 'uploads');
-    fs.mkdirSync(uploadsDir, {recursive: true});
-    const filename = `demo-${crypto.randomUUID()}.${ext}`;
-    fs.writeFileSync(path.resolve(uploadsDir, filename), buffer);
-    res.status(201).json({imageUrl: `/uploads/${filename}`});
+    const {imageUrl} = await storePublicFoodImage({dataUrl, prefix: 'demo'});
+    res.status(201).json({imageUrl});
   } catch (err) {
     next(err);
   }

@@ -4,8 +4,7 @@ import {queryDb, withTransaction} from '../config/db.ts';
 import type {AuthenticatedRequest} from '../middleware/auth.ts';
 import {ApiError} from '../middleware/errorHandler.ts';
 import {
-  resolvePrivateSupportAttachmentPath,
-  sanitizeOriginalFilename,
+  sendStoredPrivateFile,
   storePrivateSupportAttachment,
 } from '../services/documentStorage.ts';
 import {dispatchAdminNotifications, dispatchNotification} from '../services/notificationService.ts';
@@ -348,7 +347,7 @@ export async function createSupportTicket(
       );
 
       if (attachmentDataUrl) {
-        const stored = storePrivateSupportAttachment({
+        const stored = await storePrivateSupportAttachment({
           ticketId: ticket.id,
           dataUrl: attachmentDataUrl,
           originalFilename: attachmentFilename,
@@ -605,7 +604,7 @@ export async function replyToSupportTicket(
       );
 
       if (attachmentDataUrl && !isInternalNote) {
-        const stored = storePrivateSupportAttachment({
+        const stored = await storePrivateSupportAttachment({
           ticketId: ticket.id,
           dataUrl: attachmentDataUrl,
           originalFilename: attachmentFilename,
@@ -814,15 +813,12 @@ export async function streamSupportAttachment(
       throw new ApiError(403, 'You do not have permission to access this attachment.', 'FORBIDDEN');
     }
 
-    const filePath = resolvePrivateSupportAttachmentPath(att.storage_key);
-    res.setHeader('Content-Type', att.mime_type);
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${sanitizeOriginalFilename(att.original_filename)}"`,
-    );
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(filePath);
+    await sendStoredPrivateFile(res, {
+      storageKey: att.storage_key,
+      mimeType: att.mime_type,
+      originalFilename: att.original_filename,
+      kind: 'support_attachment',
+    });
   } catch (err) {
     next(err);
   }

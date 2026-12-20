@@ -2,10 +2,14 @@ import type {Request, Response} from 'express';
 import {DatabaseNotConfiguredError, inspectDatabaseState} from '../config/db.ts';
 import {
   envConfig,
+  getActivePrivateStorageMode,
+  getActivePublicStorageMode,
+  getActiveStorageMode,
   getNeonReadiness,
   hasAdminBootstrapKey,
   hasMigrationRunnerKey,
   hasPersistentPickupCodeSecret,
+  isPersistentStorageConfigured,
 } from '../config/env.ts';
 
 export async function getHealthStatus(_req: Request, res: Response): Promise<void> {
@@ -41,6 +45,17 @@ export async function getHealthStatus(_req: Request, res: Response): Promise<voi
       pickupCodeSecretConfigured: hasPersistentPickupCodeSecret(),
       adminBootstrapKeyConfigured: hasAdminBootstrapKey(),
       migrationRunnerKeyConfigured: hasMigrationRunnerKey(),
+    },
+    storage: {
+      mode: getActiveStorageMode(),
+      persistentConfigured: isPersistentStorageConfigured(),
+      publicMode: getActivePublicStorageMode(),
+      publicConfigured: getActivePublicStorageMode() !== 'unconfigured',
+      privateMode: getActivePrivateStorageMode(),
+      privateConfigured: getActivePrivateStorageMode() !== 'unconfigured',
+    },
+    notifications: {
+      mode: envConfig.isServerless ? 'polling' : 'sse',
     },
   });
 }

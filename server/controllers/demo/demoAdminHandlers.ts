@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import type {NextFunction, Request, Response} from 'express';
 import {queryDb, withTransaction} from '../../config/db.ts';
 import {ApiError} from '../../middleware/errorHandler.ts';
-import {resolvePrivateDocumentPath, sanitizeOriginalFilename} from '../../services/documentStorage.ts';
+import {sendStoredPrivateFile} from '../../services/documentStorage.ts';
 import {forwardGeocodeAddress, isValidCoordinates} from '../../services/geoService.ts';
 import {dispatchNotification} from '../../services/notificationService.ts';
 import {resetDemoEnvironment} from '../../services/rajaLaunchSeedService.ts';
@@ -468,15 +468,12 @@ export async function demoStreamAdminVerificationDoc(req: Request, res: Response
     );
     if (docRes.rows.length === 0) throw new ApiError(404, 'Verification document not found.', 'DOC_NOT_FOUND');
     const doc = docRes.rows[0];
-    const filePath = resolvePrivateDocumentPath(doc.storage_key);
-    res.setHeader('Content-Type', doc.mime_type);
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${sanitizeOriginalFilename(doc.original_filename)}"`,
-    );
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(filePath);
+    await sendStoredPrivateFile(res, {
+      storageKey: doc.storage_key,
+      mimeType: doc.mime_type,
+      originalFilename: doc.original_filename,
+      kind: 'verification_doc',
+    });
   } catch (err) {
     next(err);
   }

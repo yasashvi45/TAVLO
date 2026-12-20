@@ -1,5 +1,6 @@
 import type {NextFunction, Response} from 'express';
 import {queryDb} from '../config/db.ts';
+import {envConfig} from '../config/env.ts';
 import type {AuthenticatedRequest} from '../middleware/auth.ts';
 import {ApiError} from '../middleware/errorHandler.ts';
 import {
@@ -30,6 +31,17 @@ export async function streamNotifications(
 ): Promise<void> {
   try {
     const userId = req.user!.id;
+    const isProbe = req.query.check === '1';
+
+    if (envConfig.isServerless || isProbe) {
+      const unreadCount = await fetchLiveUnreadCount(userId);
+      res.status(200).json({
+        streamingSupported: !envConfig.isServerless,
+        mode: envConfig.isServerless ? 'polling' : 'sse',
+        unreadCount,
+      });
+      return;
+    }
 
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');

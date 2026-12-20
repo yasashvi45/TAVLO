@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type {PoolClient} from 'pg';
 import {queryDb, withTransaction} from '../config/db.ts';
+import {isPersistentStorageConfigured} from '../config/env.ts';
 import {storePrivateVerificationDocument} from './documentStorage.ts';
 import {forwardGeocodeAddress} from './geoService.ts';
 import {
@@ -962,61 +963,63 @@ async function ensureDemoEnvironmentInternal(resetExisting: boolean): Promise<{
       );
       const branch2Id = branch2Res.rows[0].id;
 
-      // Seed real valid verification files on disk for demo businesses
+      // Seed sample verification files only when persistent storage is configured (local disk or Vercel Blob)
       seedStep = 'verification_docs';
-      const doc1 = storePrivateVerificationDocument({
-        businessId: demoBusinessId,
-        dataUrl: DEMO_TINY_PDF_DATA_URL,
-        originalFilename: 'demo-hukumpeta-fssai-license.pdf',
-      });
-      await client.query(
-        `INSERT INTO business_verification_documents (
-           business_id, document_type, document_number, storage_key, original_filename,
-           mime_type, file_size_bytes, status, review_notes, reviewed_by_admin_id, reviewed_at, is_demo
-         )
-         VALUES ($1, 'FSSAI_CERTIFICATE', '99900011122201', $2, $3, $4, $5, 'VERIFIED', 'Verified in demo sandbox baseline.', $6, NOW(), TRUE)`,
-        [demoBusinessId, doc1.storageKey, doc1.originalFilename, doc1.mimeType, doc1.fileSizeBytes, demoAdminId],
-      );
+      if (isPersistentStorageConfigured()) {
+        const doc1 = await storePrivateVerificationDocument({
+          businessId: demoBusinessId,
+          dataUrl: DEMO_TINY_PDF_DATA_URL,
+          originalFilename: 'demo-hukumpeta-fssai-license.pdf',
+        });
+        await client.query(
+          `INSERT INTO business_verification_documents (
+             business_id, document_type, document_number, storage_key, original_filename,
+             mime_type, file_size_bytes, status, review_notes, reviewed_by_admin_id, reviewed_at, is_demo
+           )
+           VALUES ($1, 'FSSAI_CERTIFICATE', '99900011122201', $2, $3, $4, $5, 'VERIFIED', 'Verified in demo sandbox baseline.', $6, NOW(), TRUE)`,
+          [demoBusinessId, doc1.storageKey, doc1.originalFilename, doc1.mimeType, doc1.fileSizeBytes, demoAdminId],
+        );
 
-      const docPendingFssai = storePrivateVerificationDocument({
-        businessId: demoBusinessPendingId,
-        dataUrl: DEMO_TINY_PDF_DATA_URL,
-        originalFilename: 'danavaipeta-sweets-fssai.pdf',
-      });
-      await client.query(
-        `INSERT INTO business_verification_documents (
-           business_id, document_type, document_number, storage_key, original_filename,
-           mime_type, file_size_bytes, status, is_demo
-         )
-         VALUES ($1, 'FSSAI_CERTIFICATE', '99900011122203', $2, $3, $4, $5, 'UPLOADED', TRUE)`,
-        [
-          demoBusinessPendingId,
-          docPendingFssai.storageKey,
-          docPendingFssai.originalFilename,
-          docPendingFssai.mimeType,
-          docPendingFssai.fileSizeBytes,
-        ],
-      );
+        const docPendingFssai = await storePrivateVerificationDocument({
+          businessId: demoBusinessPendingId,
+          dataUrl: DEMO_TINY_PDF_DATA_URL,
+          originalFilename: 'danavaipeta-sweets-fssai.pdf',
+        });
+        await client.query(
+          `INSERT INTO business_verification_documents (
+             business_id, document_type, document_number, storage_key, original_filename,
+             mime_type, file_size_bytes, status, is_demo
+           )
+           VALUES ($1, 'FSSAI_CERTIFICATE', '99900011122203', $2, $3, $4, $5, 'UPLOADED', TRUE)`,
+          [
+            demoBusinessPendingId,
+            docPendingFssai.storageKey,
+            docPendingFssai.originalFilename,
+            docPendingFssai.mimeType,
+            docPendingFssai.fileSizeBytes,
+          ],
+        );
 
-      const docPendingPhoto = storePrivateVerificationDocument({
-        businessId: demoBusinessPendingId,
-        dataUrl: DEMO_TINY_PNG_DATA_URL,
-        originalFilename: 'danavaipeta-storefront.png',
-      });
-      await client.query(
-        `INSERT INTO business_verification_documents (
-           business_id, document_type, document_number, storage_key, original_filename,
-           mime_type, file_size_bytes, status, is_demo
-         )
-         VALUES ($1, 'STOREFRONT_PHOTO', 'STORE-DNV-01', $2, $3, $4, $5, 'UPLOADED', TRUE)`,
-        [
-          demoBusinessPendingId,
-          docPendingPhoto.storageKey,
-          docPendingPhoto.originalFilename,
-          docPendingPhoto.mimeType,
-          docPendingPhoto.fileSizeBytes,
-        ],
-      );
+        const docPendingPhoto = await storePrivateVerificationDocument({
+          businessId: demoBusinessPendingId,
+          dataUrl: DEMO_TINY_PNG_DATA_URL,
+          originalFilename: 'danavaipeta-storefront.png',
+        });
+        await client.query(
+          `INSERT INTO business_verification_documents (
+             business_id, document_type, document_number, storage_key, original_filename,
+             mime_type, file_size_bytes, status, is_demo
+           )
+           VALUES ($1, 'STOREFRONT_PHOTO', 'STORE-DNV-01', $2, $3, $4, $5, 'UPLOADED', TRUE)`,
+          [
+            demoBusinessPendingId,
+            docPendingPhoto.storageKey,
+            docPendingPhoto.originalFilename,
+            docPendingPhoto.mimeType,
+            docPendingPhoto.fileSizeBytes,
+          ],
+        );
+      }
 
       // Seed 7 demo listings across ACTIVE, PAUSED, and DRAFT states
       const now = Date.now();
